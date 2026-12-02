@@ -42,7 +42,7 @@
     {
       "parameters": {
         "operation": "message",
-        "model": "aineo-info/mistral-small",
+        "model": "aineo-phx/apertus",
         "prompt": "={{ $json.text }}",
         "systemMessage": "",
         "options": {

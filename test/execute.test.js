@@ -129,17 +129,49 @@ test('a successful status without an answer is an error, not an empty response',
 	assert.equal(error.description, 'upstream failed');
 });
 
-test('an answer cut off by the token limit is returned as is', async () => {
+test('whitespace around the answer is removed', async () => {
 	const { items } = await run({
-		parameters: { model: 'aineo-info/qwen3', prompt: 'Hoi', options: { maxTokens: 5 } },
+		parameters: { model: 'aineo-info/qwen3', prompt: 'Hoi' },
 		response: {
 			statusCode: 200,
-			body: { choices: [{ message: { content: null }, finish_reason: 'length' }] },
+			body: {
+				choices: [{ message: { content: '\n\nGrüezi mitenand \n' }, finish_reason: 'stop' }],
+			},
 		},
 	});
 
-	assert.equal(items[0].json.response, '');
+	assert.equal(items[0].json.response, 'Grüezi mitenand');
+});
+
+test('an answer cut off by the token limit is returned as far as it got', async () => {
+	const { items } = await run({
+		parameters: { model: 'aineo-phx/llama4', prompt: 'Hoi', options: { maxTokens: 5 } },
+		response: {
+			statusCode: 200,
+			body: { choices: [{ message: { content: 'To find the' }, finish_reason: 'length' }] },
+		},
+	});
+
+	assert.equal(items[0].json.response, 'To find the');
 	assert.equal(items[0].json.finish_reason, 'length');
+});
+
+test('a token limit that leaves no answer is an error, not an empty response', async () => {
+	for (const content of [null, '', '\n']) {
+		const { error } = await run({
+			parameters: { model: 'aineo-info/qwen3', prompt: 'Hoi', options: { maxTokens: 5 } },
+			response: {
+				statusCode: 200,
+				body: {
+					choices: [
+						{ message: { content, reasoning_content: 'Let me think' }, finish_reason: 'length' },
+					],
+				},
+			},
+		});
+
+		assert.equal(error?.message, 'The model reached the token limit before it answered (item 1)');
+	}
 });
 
 test('gateway errors get a clear message and keep the reason', async () => {

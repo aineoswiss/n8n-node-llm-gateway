@@ -58,14 +58,14 @@ Each input item produces one output item:
 
 ```json
 {
-  "response": "n8n connects apps and APIs through visual automation.",
-  "model": "aineo-info/mistral-small",
-  "usage": { "prompt_tokens": 51, "completion_tokens": 11, "total_tokens": 62 },
+  "response": "n8n: Visual workflow automation for apps and APIs.",
+  "model": "aineo-phx/apertus",
+  "usage": { "prompt_tokens": 59, "completion_tokens": 13, "total_tokens": 72 },
   "finish_reason": "stop"
 }
 ```
 
-An empty `response` with `"finish_reason": "length"` means the token limit was used up before the answer started. This happens quickly with models that think before they answer, so raise **Maximum Number of Tokens**.
+The `response` has no whitespace around it. An answer that is cut off by **Maximum Number of Tokens** is returned as far as it got, with `"finish_reason": "length"`.
 
 Example workflows are in [`examples/`](examples): [`aineo-summarize-items.json`](examples/aineo-summarize-items.json) summarizes a list of texts, and [`aineo-batches-rate-limit.json`](examples/aineo-batches-rate-limit.json) processes many items within the rate limit. Import one with **Workflows > Import from File** and select your aineo credential on the aineo node.
 
@@ -78,6 +78,7 @@ Example workflows are in [`examples/`](examples): [`aineo-summarize-items.json`]
 | Model not allowed for the key, or unknown | `Model not available for this API key` |
 | The gateway answers without a result | `aineo gateway returned no answer` |
 | Any other gateway error | `aineo gateway returned HTTP <status>` |
+| The token limit ran out before the model answered. This happens with models that think before they answer and a low **Maximum Number of Tokens** | `The model reached the token limit before it answered (item N)` |
 | Prompt is empty (for example an expression that gives no text) | `The prompt is empty (item N)`, and no request is sent |
 | Switzerland Only is on and the model is not one of the aineo Schweizer Modelle | `Model "…" is not one of the aineo Schweizer Modelle`, and no request is sent |
 

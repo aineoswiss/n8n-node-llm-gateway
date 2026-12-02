@@ -273,9 +273,23 @@ export class Aineo implements INodeType {
 					throw toApiError(this, response, i);
 				}
 
+				// Some models put blank lines or a space in front of the answer.
+				const answer = toText(choice.message?.content).trim();
+				if (!answer && choice.finish_reason === 'length') {
+					throw new NodeOperationError(
+						this.getNode(),
+						`The model reached the token limit before it answered (item ${i + 1})`,
+						{
+							itemIndex: i,
+							description:
+								'Models that think before they answer spend tokens on thinking first. Raise Maximum Number of Tokens in Options, or remove it.',
+						},
+					);
+				}
+
 				returnData.push({
 					json: {
-						response: choice.message?.content ?? '',
+						response: answer,
 						model: completion.model ?? model,
 						usage: completion.usage ?? {},
 						finish_reason: choice.finish_reason ?? null,

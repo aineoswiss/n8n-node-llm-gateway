@@ -28,7 +28,7 @@
     {
       "parameters": {
         "operation": "message",
-        "model": "aineo-info/mistral-small",
+        "model": "aineo-phx/apertus",
         "prompt": "=Summarize in at most 8 words: {{ $json.text }}",
         "systemMessage": "You are a concise assistant. Reply in English.",
         "options": {

@@ -42,7 +42,7 @@
     {
       "parameters": {
         "operation": "message",
-        "model": "aineo-ext/gpt-4o-mini",
+        "model": "aineo-info/mistral-small",
         "prompt": "={{ $json.text }}",
         "systemMessage": "",
         "options": {

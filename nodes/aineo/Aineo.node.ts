@@ -15,7 +15,7 @@ import {
 
 import { GATEWAY_BASE_URL } from '../../credentials/aineoApi.credentials';
 import { SWISS_GROUP, SWISS_PROVIDERS } from './constants';
-import { buildModelOptions, isSwissModel } from './models';
+import { buildModelOptions, isSwissModel, isSwissOnly } from './models';
 
 interface GatewayResponse {
 	statusCode: number;
@@ -63,7 +63,7 @@ async function gatewayRequest(
 	return { statusCode: response.statusCode, body: (body ?? {}) as IDataObject };
 }
 
-/** Maps a failed gateway response to a NodeApiError with a clear message. */
+/** Maps a gateway response that carries no answer to a NodeApiError with a clear message. */
 function toApiError(
 	context: IExecuteFunctions | ILoadOptionsFunctions,
 	{ statusCode, body }: GatewayResponse,
@@ -72,8 +72,10 @@ function toApiError(
 	const gatewayError = (body.error ?? {}) as IDataObject;
 	const gatewayMessage =
 		typeof gatewayError.message === 'string' ? gatewayError.message : JSON.stringify(body);
+	// A 404 without a gateway error object comes from something in front of the gateway, not
+	// from the model lookup.
 	const isModelError =
-		statusCode === 404 ||
+		(statusCode === 404 && body.error !== undefined) ||
 		(statusCode === 403 &&
 			(gatewayError.param === 'model' || String(gatewayError.type ?? '').includes('model')));
 
@@ -84,6 +86,8 @@ function toApiError(
 		message = 'Rate limit reached on your aineo plan, try again in a minute';
 	} else if (isModelError) {
 		message = 'Model not available for this API key';
+	} else if (statusCode < 400) {
+		message = 'aineo gateway returned no answer';
 	} else {
 		message = `aineo gateway returned HTTP ${statusCode}`;
 	}
@@ -206,7 +210,7 @@ export class Aineo implements INodeType {
 				const ids = data
 					.map((model) => model.id)
 					.filter((id): id is string => typeof id === 'string');
-				return buildModelOptions(ids, credentials.swissOnly === true);
+				return buildModelOptions(ids, isSwissOnly(credentials.swissOnly));
 			},
 		},
 	};
@@ -215,7 +219,7 @@ export class Aineo implements INodeType {
 		const items = this.getInputData();
 		const returnData: INodeExecutionData[] = [];
 		const credentials = await this.getCredentials('aineoApi');
-		const swissOnly = credentials.swissOnly === true;
+		const swissOnly = isSwissOnly(credentials.swissOnly);
 
 		for (let i = 0; i < items.length; i++) {
 			try {
@@ -263,25 +267,26 @@ export class Aineo implements INodeType {
 					path: '/chat/completions',
 					body,
 				});
-				if (response.statusCode >= 400) {
+				const completion = response.body as ChatCompletion;
+				const choice = completion.choices?.[0];
+				if (response.statusCode >= 400 || !choice) {
 					throw toApiError(this, response, i);
 				}
 
-				const completion = response.body as ChatCompletion;
-				const choice = completion.choices?.[0];
 				returnData.push({
 					json: {
-						response: choice?.message?.content ?? '',
+						response: choice.message?.content ?? '',
 						model: completion.model ?? model,
 						usage: completion.usage ?? {},
-						finish_reason: choice?.finish_reason ?? null,
+						finish_reason: choice.finish_reason ?? null,
 					},
 					pairedItem: { item: i },
 				});
 			} catch (error) {
 				if (this.continueOnFail()) {
+					const { message, description } = error as Error & { description?: string | null };
 					returnData.push({
-						json: { error: (error as Error).message },
+						json: description ? { error: message, description } : { error: message },
 						pairedItem: { item: i },
 					});
 					continue;

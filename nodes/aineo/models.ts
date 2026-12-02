@@ -31,6 +31,15 @@ export function isSwissModel(modelId: string): boolean {
 	return Object.prototype.hasOwnProperty.call(SWISS_PROVIDERS, getProvider(modelId));
 }
 
+/**
+ * Reads the credential's Switzerland Only setting. It is a restriction, so only a clear "off"
+ * turns it off: false, or the text "false" from an expression. Any other value keeps it on.
+ */
+export function isSwissOnly(value: unknown): boolean {
+	if (typeof value === 'string') return value.trim().toLowerCase() !== 'false';
+	return value !== false;
+}
+
 /** The dropdown group a model belongs to. */
 export function getModelGroup(modelId: string): string {
 	if (isSwissModel(modelId)) return SWISS_GROUP;

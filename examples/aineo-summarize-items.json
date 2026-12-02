@@ -28,7 +28,7 @@
     {
       "parameters": {
         "operation": "message",
-        "model": "aineo-ext/gpt-4o-mini",
+        "model": "aineo-info/mistral-small",
         "prompt": "=Summarize in at most 8 words: {{ $json.text }}",
         "systemMessage": "You are a concise assistant. Reply in English.",
         "options": {

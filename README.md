@@ -35,6 +35,7 @@ When **Switzerland Only** is on:
 - the **Model** dropdown shows only the **aineo Schweizer Modelle**, hosted in Switzerland by Infomaniak and Phoeniqs;
 - a model id typed through an expression, or a non-Swiss model saved before the option was turned on, is blocked before any request is sent, with the error `Model "<id>" is not one of the aineo Schweizer Modelle`;
 - when you open the node, a saved non-Swiss model is marked as not supported in the Model field.
+- if the toggle is filled by an expression, only `false` turns it off. Any other result, including an empty one, keeps Switzerland Only on.
 
 Use this when your data must stay in Switzerland. Two things are outside the aineo node:
 
@@ -58,11 +59,13 @@ Each input item produces one output item:
 ```json
 {
   "response": "n8n connects apps and APIs through visual automation.",
-  "model": "aineo-ext/gpt-4o-mini",
+  "model": "aineo-info/mistral-small",
   "usage": { "prompt_tokens": 51, "completion_tokens": 11, "total_tokens": 62 },
   "finish_reason": "stop"
 }
 ```
+
+An empty `response` with `"finish_reason": "length"` means the token limit was used up before the answer started. This happens quickly with models that think before they answer, so raise **Maximum Number of Tokens**.
 
 Example workflows are in [`examples/`](examples): [`aineo-summarize-items.json`](examples/aineo-summarize-items.json) summarizes a list of texts, and [`aineo-batches-rate-limit.json`](examples/aineo-batches-rate-limit.json) processes many items within the rate limit. Import one with **Workflows > Import from File** and select your aineo credential on the aineo node.
 
@@ -73,10 +76,14 @@ Example workflows are in [`examples/`](examples): [`aineo-summarize-items.json`]
 | Wrong API key | `Invalid aineo API key` |
 | Too many requests | `Rate limit reached on your aineo plan, try again in a minute` |
 | Model not allowed for the key, or unknown | `Model not available for this API key` |
+| The gateway answers without a result | `aineo gateway returned no answer` |
+| Any other gateway error | `aineo gateway returned HTTP <status>` |
 | Prompt is empty (for example an expression that gives no text) | `The prompt is empty (item N)`, and no request is sent |
 | Switzerland Only is on and the model is not one of the aineo Schweizer Modelle | `Model "…" is not one of the aineo Schweizer Modelle`, and no request is sent |
 
-Turn on **Settings > On Error > Continue** on the node to keep the workflow running; failed items then output `{ "error": "<message>" }`.
+The error details in n8n show the reason given by the gateway.
+
+Turn on **Settings > On Error > Continue** on the node to keep the workflow running; failed items then output `{ "error": "<message>", "description": "<reason>" }`, where `description` is left out if there is no further detail.
 
 ## Rate limits
 
@@ -116,11 +123,11 @@ The package name `n8n-nodes-aineo` was free on npm when this README was written.
    npm ci
    ```
 
-2. Check and build the package:
+2. Check, build and test the package:
 
    ```bash
    npm run lint
-   npm run build
+   npm test
    ```
 
 3. Log in to npm and confirm the account:

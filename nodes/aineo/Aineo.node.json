@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-aineo.aineo",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Utility"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/aineoswiss/n8n-node-llm-gateway?tab=readme-ov-file#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/aineoswiss/n8n-node-llm-gateway?tab=readme-ov-file"
+			}
+		]
+	}
+}

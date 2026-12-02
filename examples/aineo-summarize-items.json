@@ -1,0 +1,83 @@
+{
+  "name": "aineo: summarize each item",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { text: 'n8n is a workflow automation tool that lets you connect apps and APIs with a visual editor.' } },\n  { json: { text: 'Lake Geneva is a deep lake on the north side of the Alps, shared between Switzerland and France.' } },\n];"
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Sample texts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "message",
+        "model": "aineo-ext/gpt-4o-mini",
+        "prompt": "=Summarize in at most 8 words: {{ $json.text }}",
+        "systemMessage": "You are a concise assistant. Reply in English.",
+        "options": {
+          "maxTokens": 60,
+          "temperature": 0.2
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "aineo",
+      "type": "n8n-nodes-aineo.aineo",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "aineoApi": {
+          "id": "aineoCredential",
+          "name": "aineo account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Sample texts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample texts": {
+      "main": [
+        [
+          {
+            "node": "aineo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

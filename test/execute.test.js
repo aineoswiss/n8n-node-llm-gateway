@@ -84,7 +84,7 @@ test('Switzerland Only blocks a non-Swiss model before any request', async () =>
 
 		assert.equal(
 			error?.message,
-			'Model "aineo-ext/gpt-4o-mini" is not one of the aineo Schweizer Modelle',
+			'Model "aineo-ext/gpt-4o-mini" is not one of the aineo Swiss Models',
 		);
 		assert.equal(requests.length, 0, `swissOnly=${JSON.stringify(swissOnly)} sent a request`);
 	}

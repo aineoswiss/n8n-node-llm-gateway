@@ -10,7 +10,7 @@
 export const PROVIDER_SEPARATOR = '/';
 
 /**
- * Swiss-hosted providers. Their models form the "aineo Schweizer Modelle" group, and they are
+ * Swiss-hosted providers. Their models form the "aineo Swiss Models" group, and they are
  * the only models shown when the credential has "Switzerland Only" turned on.
  * The value is the host name shown next to each model in the dropdown.
  */
@@ -20,7 +20,7 @@ export const SWISS_PROVIDERS: Record<string, string> = {
 };
 
 /** Name of the dropdown group for Swiss-hosted models. */
-export const SWISS_GROUP = 'aineo Schweizer Modelle';
+export const SWISS_GROUP = 'aineo Swiss Models';
 
 /**
  * Groups for external models, in dropdown order. A model goes to the first group whose pattern

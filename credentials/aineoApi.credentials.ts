@@ -36,7 +36,7 @@ export class aineoApi implements ICredentialType {
 			type: 'boolean',
 			default: false,
 			description:
-				'Whether to use only the aineo Schweizer Modelle (hosted in Switzerland by Infomaniak and Phoeniqs). Other models are hidden from the list and blocked at execution.',
+				'Whether to use only the aineo Swiss Models (hosted in Switzerland by Infomaniak and Phoeniqs). Other models are hidden from the list and blocked at execution.',
 		},
 	];
 

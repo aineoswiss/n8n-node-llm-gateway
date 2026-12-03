@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-aineo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "n8n community node for the aineo LLM Gateway: send a prompt to any chat model on the gateway and get the response",
   "license": "MIT",
   "homepage": "https://github.com/aineoswiss/n8n-node-llm-gateway",

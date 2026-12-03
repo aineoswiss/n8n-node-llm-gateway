@@ -1,0 +1,54 @@
+# Publishes the package to npm when a version tag (for example 0.1.0) is pushed.
+#
+# n8n requires community nodes to be published from GitHub Actions with an npm provenance
+# statement. `npm run release` detects GitHub Actions, runs lint and build, and publishes
+# with provenance. npm only accepts provenance from a public repository.
+#
+# npm authentication, one of:
+# - Trusted Publishing (preferred): on npmjs.com, open the package settings and add this
+#   repository under "Trusted Publisher" with the workflow filename `publish.yml` and
+#   `npm publish` as an allowed action. Leave the NPM_TOKEN secret unset.
+# - Access token: store a granular npm token as the repository secret NPM_TOKEN. This is
+#   needed for the first release, because a trusted publisher is set on an existing package.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+
+    permissions:
+      # Required to mint the OIDC token for the npm provenance statement.
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+
+      - name: Check that the tag matches the package version
+        run: '[ "$GITHUB_REF_NAME" = "$(node -p "require(\"./package.json\").version")" ]'
+
+      - name: Install dependencies
+        run: 'npm ci'
+
+      - name: Run build and tests
+        run: 'npm test'
+
+      - name: Publish
+        run: |
+          [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          npm run release
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -101,70 +101,40 @@ Other options:
 
 ## Compatibility
 
-Tested with n8n 1.123.101 (latest 1.x) and n8n 2.48.7.
+Tested with n8n 1.123.103 (latest 1.x) and n8n 2.48.7.
 
-## Publishing to npm
+## Releasing
 
-These steps publish the package from aineo's own npm account. Run them on macOS or Linux, from the `main` branch after the changes are merged.
+Releases are published to npm by GitHub Actions, not from a computer. n8n requires this for community nodes: the package then carries an npm provenance statement that links it to this repository and commit.
 
-You need:
+One-time setup:
 
-- a current LTS version of Node.js and npm;
-- an npm account that will own the package, ideally with two-factor authentication turned on.
+1. Make the repository public. npm does not accept a provenance statement from a private repository.
+2. For the first release, create a granular access token on npmjs.com that may publish packages, and save it as the repository secret `NPM_TOKEN`.
+3. After the first release, open the package settings on npmjs.com and add this repository as a **Trusted Publisher**, with the workflow filename `publish.yml` and `npm publish` as an allowed action. Then delete the token and the `NPM_TOKEN` secret.
 
-The package name `n8n-nodes-aineo` was free on npm when this README was written.
+The first release publishes the version that is already in `package.json`. Push its tag from an up-to-date `main` branch:
 
-1. Get the latest code and install the build tools:
+```bash
+git tag 0.1.0
+git push origin 0.1.0
+```
 
-   ```bash
-   git clone https://github.com/aineoswiss/n8n-node-llm-gateway.git
-   cd n8n-node-llm-gateway
-   git checkout main
-   git pull
-   npm ci
-   ```
+For every later release, run this on an up-to-date `main` branch:
 
-2. Check, build and test the package:
+```bash
+npm run release
+```
 
-   ```bash
-   npm run lint
-   npm test
-   ```
+It checks and builds the package, asks for the new version, updates `CHANGELOG.md`, and pushes a release commit and a version tag.
 
-3. Log in to npm and confirm the account:
+In both cases the tag starts the [publish workflow](.github/workflows/publish.yml), which builds, tests and publishes the package. Confirm that the new version is live:
 
-   ```bash
-   npm login
-   npm whoami
-   ```
+```bash
+npm view n8n-nodes-aineo version
+```
 
-4. Check what will be published, without publishing:
-
-   ```bash
-   RELEASE_MODE=true npm publish --dry-run --access public
-   ```
-
-   The list must contain only `dist/`, `README.md`, `LICENSE.md` and `package.json`.
-
-5. Publish. If two-factor authentication is on, npm asks for a one-time code.
-
-   ```bash
-   RELEASE_MODE=true npm publish --access public
-   ```
-
-6. Confirm that the package is live:
-
-   ```bash
-   npm view n8n-nodes-aineo version
-   ```
-
-   It can then be installed in n8n through **Settings > Community Nodes**.
-
-Notes:
-
-- **Why `RELEASE_MODE=true`:** the n8n node template blocks a plain `npm publish` and prints ``Run `npm run release` to publish the package``. `RELEASE_MODE=true` is the same switch that n8n's own release command sets. On Windows PowerShell, run `$env:RELEASE_MODE="true"` first, then the `npm publish` command without the prefix.
-- **Publishing a new version:** npm does not accept the same version twice. Before step 2, run `npm version patch` (or `minor` / `major`) to update the version, then `git push --follow-tags`.
-- **n8n verification:** a package published from a computer has no npm provenance. Self-hosted users can install it through Settings > Community Nodes. To be listed as a verified community node, n8n requires publishing from GitHub Actions with npm provenance (required since May 1, 2026).
+It can then be installed in n8n through **Settings > Community Nodes**.
 
 ## License
 

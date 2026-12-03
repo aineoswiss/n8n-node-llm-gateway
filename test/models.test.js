@@ -56,7 +56,7 @@ test('the model list is grouped Swiss first and hides non-chat models', () => {
 			'aineo-ext/mistral-large',
 		],
 	);
-	assert.equal(options[0].name, 'aineo Schweizer Modelle · apertus (Phoeniqs)');
+	assert.equal(options[0].name, 'aineo Swiss Models · apertus (Phoeniqs)');
 	assert.equal(options[5].name, 'Other · mistral-large');
 });
 

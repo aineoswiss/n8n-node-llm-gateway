@@ -7,7 +7,7 @@ The **aineo** node sends a prompt to a chat model on the gateway and returns the
 - Pick a model from a dropdown that is loaded live from the gateway (chat models only, grouped by provider).
 - Optional system message, temperature and maximum number of tokens.
 - One request per input item, so it works on lists of items out of the box.
-- Optional **Switzerland only** mode that limits the node to the aineo Schweizer Modelle, hosted in Switzerland.
+- Optional **Switzerland only** mode that limits the node to the aineo Swiss Models, hosted in Switzerland.
 
 ## Installation
 
@@ -32,8 +32,8 @@ The gateway URL (`https://llm-gateway.aineo.app/v1`) is built in, so there is no
 
 When **Switzerland Only** is on:
 
-- the **Model** dropdown shows only the **aineo Schweizer Modelle**, hosted in Switzerland by Infomaniak and Phoeniqs;
-- a model id typed through an expression, or a non-Swiss model saved before the option was turned on, is blocked before any request is sent, with the error `Model "<id>" is not one of the aineo Schweizer Modelle`;
+- the **Model** dropdown shows only the **aineo Swiss Models**, hosted in Switzerland by Infomaniak and Phoeniqs;
+- a model id typed through an expression, or a non-Swiss model saved before the option was turned on, is blocked before any request is sent, with the error `Model "<id>" is not one of the aineo Swiss Models`;
 - when you open the node, a saved non-Swiss model is marked as not supported in the Model field.
 - if the toggle is filled by an expression, only `false` turns it off. Any other result, including an empty one, keeps Switzerland Only on.
 
@@ -48,7 +48,7 @@ Node parameters:
 
 | Parameter | Required | Description |
 |---|---|---|
-| Model | yes | The model to use. Models are grouped and shown as `group · model`, in this order: **aineo Schweizer Modelle** (hosted in Switzerland, with the host in brackets: Infomaniak or Phoeniqs), **OpenAI**, **Anthropic**, **Google / Gemini**, then **Other** for anything else. Non-chat models (embeddings, speech, rerankers, image generation) are not listed. You can also set a model id with an expression, e.g. `aineo-phx/apertus`. |
+| Model | yes | The model to use. Models are grouped and shown as `group · model`, in this order: **aineo Swiss Models** (hosted in Switzerland, with the host in brackets: Infomaniak or Phoeniqs), **OpenAI**, **Anthropic**, **Google / Gemini**, then **Other** for anything else. Non-chat models (embeddings, speech, rerankers, image generation) are not listed. You can also set a model id with an expression, e.g. `aineo-phx/apertus`. |
 | Prompt | yes | The user message. Usually an expression such as `{{ $json.text }}`. |
 | System Message | no | Instructions that set how the model behaves. |
 | Options > Temperature | no | 0 to 2. Lower is more focused, higher is more varied. |
@@ -80,7 +80,7 @@ Example workflows are in [`examples/`](examples): [`aineo-summarize-items.json`]
 | Any other gateway error | `aineo gateway returned HTTP <status>` |
 | The token limit ran out before the model answered. This happens with models that think before they answer and a low **Maximum Number of Tokens** | `The model reached the token limit before it answered (item N)` |
 | Prompt is empty (for example an expression that gives no text) | `The prompt is empty (item N)`, and no request is sent |
-| Switzerland Only is on and the model is not one of the aineo Schweizer Modelle | `Model "…" is not one of the aineo Schweizer Modelle`, and no request is sent |
+| Switzerland Only is on and the model is not one of the aineo Swiss Models | `Model "…" is not one of the aineo Swiss Models`, and no request is sent |
 
 The error details in n8n show the reason given by the gateway.
 

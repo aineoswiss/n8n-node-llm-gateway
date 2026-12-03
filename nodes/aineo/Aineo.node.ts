@@ -148,7 +148,7 @@ export class Aineo implements INodeType {
 				default: '',
 				description:
 					'The model to use. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
-				hint: 'With Switzerland Only on in the credential, only the aineo Schweizer Modelle are listed and allowed.',
+				hint: 'With Switzerland Only on in the credential, only the aineo Swiss Models are listed and allowed.',
 			},
 			{
 				displayName: 'Prompt',

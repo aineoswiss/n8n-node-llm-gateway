@@ -19,6 +19,8 @@ On a self-hosted n8n instance:
 
 The **aineo** node then appears in the nodes panel. See the [n8n community nodes docs](https://docs.n8n.io/integrations/community-nodes/installation/) for more details.
 
+On n8n 3, an instance only installs community nodes that n8n has verified, unless its administrator allows others. Until this node is verified, set the environment variable `N8N_UNVERIFIED_PACKAGES_ENABLED=true` on the n8n instance and restart it. Without it, the installation stops with `Package n8n-nodes-aineo is not vetted for installation`.
+
 ## Credentials
 
 1. In n8n, go to **Credentials > Add credential** and choose **Aineo API**.
